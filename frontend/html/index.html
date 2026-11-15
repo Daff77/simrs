@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIMRS Medis-Cloud</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">+</span>
+        <div>
+          <div class="brand-name">SIMRS</div>
+          <div class="brand-sub">medis-cloud</div>
+        </div>
+      </div>
+      <nav id="nav"></nav>
+      <div class="side-foot">Kelompok 4 &middot; Cloud Computing<br>100% Docker</div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <h1 id="page-title">Dashboard</h1>
+        <div class="badges">
+          <span class="chip" id="badge-fe" title="Container yang melayani halaman web (frontend-web)">Frontend: ...</span>
+          <span class="chip chip-accent" id="badge-api" title="Container backend yang melayani request API terakhir">API: -</span>
+        </div>
+      </header>
+      <main id="view"></main>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.env
+.git
+backup
+**/__pycache__
+**/*.py[cod]
