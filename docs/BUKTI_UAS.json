@@ -1,0 +1,1568 @@
+{
+  "project": "simrs-uas",
+  "time_zone": "Asia/Jakarta",
+  "images_delivered": {
+    "simrs-uas/application:local": "sha256:46c80626e7e065eb50d95dfb445361b97b369e1ed7c05edee16c9f2503dca193",
+    "simrs-uas/frontend:local": "sha256:74ac2323afb9429d8cdb93c03702a6e284000f1513e9b1dbed1a30d29099f6c4"
+  },
+  "checks": {
+    "http": {
+      "source": ".uas/results/http-hardened.json",
+      "sha256": "53df7a0ed18816e6d6e2c5c0a650d3cf62db763f20b6e309205fb75ed8ff54f4",
+      "evidence": {
+        "status": "lulus",
+        "pengujian": [
+          {
+            "uji": "Aset /",
+            "http": 200,
+            "durasi_ms": 8.15,
+            "replika": "c79e4b3e0fc5"
+          },
+          {
+            "uji": "Aset /css/style.css",
+            "http": 200,
+            "durasi_ms": 25.9,
+            "replika": "c79e4b3e0fc5"
+          },
+          {
+            "uji": "Aset /js/app.js",
+            "http": 200,
+            "durasi_ms": 8.78,
+            "replika": "c79e4b3e0fc5"
+          },
+          {
+            "uji": "Pasien tanpa sesi",
+            "http": 401,
+            "durasi_ms": 47.09,
+            "replika": "bf390cbf19be"
+          },
+          {
+            "uji": "Kata sandi salah",
+            "http": 401,
+            "durasi_ms": 57.64,
+            "replika": "672cdf7e9f10"
+          },
+          {
+            "uji": "Login resepsionis",
+            "http": 200,
+            "durasi_ms": 557.61,
+            "replika": "df6d0d538de6"
+          },
+          {
+            "uji": "Sesi di grup replika Auth",
+            "http": 200,
+            "durasi_ms": 27.48,
+            "replika": "672cdf7e9f10"
+          },
+          {
+            "uji": "Sesi di grup replika Auth",
+            "http": 200,
+            "durasi_ms": 35.77,
+            "replika": "df6d0d538de6"
+          },
+          {
+            "uji": "Resepsionis ditolak pada Billing",
+            "http": 403,
+            "durasi_ms": 11.99,
+            "replika": "d5e639f5dcd6"
+          },
+          {
+            "uji": "Resepsionis ditolak pada rekam medis",
+            "http": 403,
+            "durasi_ms": 9.97,
+            "replika": "1ba4331a2ff1"
+          },
+          {
+            "uji": "Registrasi tanpa token CSRF",
+            "http": 403,
+            "durasi_ms": 9.85,
+            "replika": "bf390cbf19be"
+          },
+          {
+            "uji": "Registrasi shard 0",
+            "http": 201,
+            "durasi_ms": 24.97,
+            "replika": "1ba4331a2ff1"
+          },
+          {
+            "uji": "Baca detail shard 0",
+            "http": 200,
+            "durasi_ms": 18.18,
+            "replika": "bf390cbf19be"
+          },
+          {
+            "uji": "Putar ulang idempotensi shard 0",
+            "http": 201,
+            "durasi_ms": 92.65,
+            "replika": "1ba4331a2ff1"
+          },
+          {
+            "uji": "Tolak penggunaan ulang kunci shard 0",
+            "http": 409,
+            "durasi_ms": 22.55,
+            "replika": "bf390cbf19be"
+          },
+          {
+            "uji": "Registrasi shard 1",
+            "http": 201,
+            "durasi_ms": 39.77,
+            "replika": "1ba4331a2ff1"
+          },
+          {
+            "uji": "Baca detail shard 1",
+            "http": 200,
+            "durasi_ms": 15.06,
+            "replika": "bf390cbf19be"
+          },
+          {
+            "uji": "Putar ulang idempotensi shard 1",
+            "http": 201,
+            "durasi_ms": 14.53,
+            "replika": "1ba4331a2ff1"
+          },
+          {
+            "uji": "Tolak penggunaan ulang kunci shard 1",
+            "http": 409,
+            "durasi_ms": 12.97,
+            "replika": "bf390cbf19be"
+          },
+          {
+            "uji": "Halaman pertama daftar lintas shard",
+            "http": 200,
+            "durasi_ms": 41.55,
+            "replika": "1ba4331a2ff1"
+          },
+          {
+            "uji": "Halaman kedua daftar lintas shard",
+            "http": 200,
+            "durasi_ms": 35.32,
+            "replika": "bf390cbf19be"
+          },
+          {
+            "uji": "Tolak penghapusan permanen pada shard 0",
+            "http": 403,
+            "durasi_ms": 7.45,
+            "replika": "1ba4331a2ff1"
+          },
+          {
+            "uji": "Tolak penghapusan permanen pada shard 1",
+            "http": 403,
+            "durasi_ms": 7.06,
+            "replika": "bf390cbf19be"
+          },
+          {
+            "uji": "Sesi setelah Auth awal dihentikan",
+            "http": 200,
+            "durasi_ms": 70.93,
+            "replika": "672cdf7e9f10"
+          },
+          {
+            "uji": "Logout tanpa CSRF",
+            "http": 403,
+            "durasi_ms": 78.15,
+            "replika": "672cdf7e9f10"
+          },
+          {
+            "uji": "Logout sah",
+            "http": 200,
+            "durasi_ms": 204.73,
+            "replika": "df6d0d538de6"
+          },
+          {
+            "uji": "Token lama ditolak setelah logout",
+            "http": 401,
+            "durasi_ms": 20.19,
+            "replika": "672cdf7e9f10"
+          }
+        ],
+        "replika_auth_teramati": [
+          "672cdf7e9f10",
+          "df6d0d538de6"
+        ],
+        "id_pasien_fixture": {
+          "0": "14460",
+          "1": "14287"
+        },
+        "pemulihan_replika": {
+          "replika_dihentikan": "df6d0d538de6",
+          "replika_pengganti": "672cdf7e9f10",
+          "waktu_hingga_sesi_terbaca_ms": 2688.4
+        },
+        "durasi_total_ms": 12850.34
+      }
+    },
+    "browser": {
+      "source": ".uas/results/browser.json",
+      "sha256": "83268cf8c7c2b9d3563fdad0c27756a7b48321b7371148c9059638b13d2be408",
+      "evidence": {
+        "status": "lulus",
+        "viewport": "375x800",
+        "wrong_password": 401,
+        "login": 200,
+        "doctor_menu": true,
+        "cashier_menu_hidden": true,
+        "refresh_session": true,
+        "logout": true,
+        "cookie": {
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "Lax"
+        },
+        "horizontal_overflow": false
+      }
+    },
+    "round_robin": {
+      "source": ".uas/results/scale-manual.json",
+      "sha256": "a2dd84079ca7bbe1ca0fcf39605054af1145bd2c268b0fd0addc7855dab475aa",
+      "evidence": {
+        "mode": "manual",
+        "status": "lulus",
+        "before": {
+          "d2dba169a7a9": 12,
+          "86177b74e2b2": 12
+        },
+        "expanded": {
+          "3d53edf3bac0": 8,
+          "d2dba169a7a9": 8,
+          "86177b74e2b2": 8
+        },
+        "limits_expanded": [
+          11.05,
+          6080
+        ],
+        "contracted": {
+          "d2dba169a7a9": 12,
+          "86177b74e2b2": 12
+        }
+      }
+    },
+    "autoscaling": {
+      "source": ".uas/results/scale-auto-final.json",
+      "sha256": "32579d25724ae54b048db98f1431e982aa2cdb3d083340fb3bfe59b6c45ff2b8",
+      "evidence": {
+        "mode": "auto",
+        "status": "lulus",
+        "test_parameters": [
+          "--interval",
+          "3",
+          "--high-windows",
+          "2",
+          "--low-seconds",
+          "8",
+          "--cooldown",
+          "1",
+          "--high-cpu",
+          "70",
+          "--low-cpu",
+          "60",
+          "--p95",
+          "0.025",
+          "--drain-seconds",
+          "2"
+        ],
+        "load_responses": {
+          "200": 2144
+        },
+        "expanded": {
+          "6bb5d212fbed": 8,
+          "1ba4331a2ff1": 8,
+          "bf390cbf19be": 8
+        },
+        "contracted": {
+          "bf390cbf19be": 12,
+          "1ba4331a2ff1": 12
+        },
+        "controller": [
+          {
+            "event": "scale-out",
+            "domain": "pasien",
+            "zone": "a",
+            "desired": 2,
+            "cpu": 98.5090909090909,
+            "p95": 0.106,
+            "requests": 342,
+            "idle": false,
+            "result": "ok"
+          },
+          {
+            "event": "scale-in",
+            "domain": "pasien",
+            "zone": "a",
+            "desired": 1,
+            "cpu": 35.90909090909091,
+            "p95": 0,
+            "requests": 0,
+            "idle": true,
+            "result": "ok"
+          }
+        ]
+      }
+    },
+    "comparison": {
+      "source": ".uas/results/scale-comparison.json",
+      "sha256": "5cecabc4e3ec75a457d1719e6402d6549415939aa03e431c8a3d84da042ca059",
+      "evidence": {
+        "mode": "compare",
+        "status": "lulus",
+        "workers": 12,
+        "nominal_window_s": 12,
+        "endpoint": "/api/pasien?limit=100",
+        "two_replicas": {
+          "responses": {
+            "200": 1530
+          },
+          "by_upstream": {
+            "bf390cbf19be": 765,
+            "1ba4331a2ff1": 765
+          },
+          "seconds": 12.047,
+          "successful_rps": 127.0,
+          "p95_success_ms": 185.88
+        },
+        "three_replicas": {
+          "responses": {
+            "200": 1401
+          },
+          "by_upstream": {
+            "3e34122de6f8": 467,
+            "1ba4331a2ff1": 467,
+            "bf390cbf19be": 467
+          },
+          "seconds": 12.125,
+          "successful_rps": 115.55,
+          "p95_success_ms": 196.28
+        }
+      }
+    },
+    "dr_2000": {
+      "source": ".uas/results/dr-2000-retest.json",
+      "sha256": "2e16ca4417dd4add7155af84842b1b9882cdfdfbf3fec7e29826bbeb68c53d3f",
+      "evidence": {
+        "status": "lulus",
+        "ukuran": 2000,
+        "target": "shard0",
+        "fixture": "DR-2000-071a26a519",
+        "sebelum": {
+          "shard0": {
+            "pasien": {
+              "jumlah": 1000,
+              "sha256": "c15c746561242960243d50e5d0b944b2c049fc83b61a89ed0955e1e308f2b99d"
+            },
+            "rekam_medis": {
+              "jumlah": 1000,
+              "sha256": "cc55f5b084d5b9683cc55004f175aaa5fd587a61aa595ce6c01fdce03223aa34"
+            },
+            "tagihan": {
+              "jumlah": 1000,
+              "sha256": "068159ce25b7323ce2c55418934827b3ea22feb709db99c8bd84db9716c9e3ca"
+            }
+          },
+          "shard1": {
+            "pasien": {
+              "jumlah": 1000,
+              "sha256": "3e339ebe6fa9909db39d5b34bdc5ea4deb818a212b15220abeb1a43bf624f92d"
+            },
+            "rekam_medis": {
+              "jumlah": 1000,
+              "sha256": "8d4767c35395e56c318d7f9c46f38234dbb758fbf23945a9114f31ab120897c1"
+            },
+            "tagihan": {
+              "jumlah": 1000,
+              "sha256": "a6a4d036a80220de0161646b4944684d2ec3b2cc700d7d18e0309f0892145b74"
+            }
+          },
+          "booking": {
+            "jumlah": 2000,
+            "sha256": "01a977109e8bd3dfa04d38164a63f45c3336a2b7bd31129b3fef2c33eff32256"
+          }
+        },
+        "probe": [
+          {
+            "t_mulai_detik": 0.0,
+            "t_selesai_detik": 0.047,
+            "setelah_promosi": false,
+            "sesi": 200,
+            "shard0": 200,
+            "shard1": 200,
+            "cookie_dicabut": 401,
+            "lulus": true
+          },
+          {
+            "t_mulai_detik": 5.0,
+            "t_selesai_detik": 8.078,
+            "setelah_promosi": false,
+            "sesi": 200,
+            "shard0": 503,
+            "shard1": 503,
+            "cookie_dicabut": 503,
+            "lulus": false
+          },
+          {
+            "t_mulai_detik": 10.0,
+            "t_selesai_detik": 11.328,
+            "setelah_promosi": true,
+            "sesi": 200,
+            "shard0": 200,
+            "shard1": 200,
+            "cookie_dicabut": 401,
+            "lulus": true
+          },
+          {
+            "t_mulai_detik": 15.016,
+            "t_selesai_detik": 15.078,
+            "setelah_promosi": true,
+            "sesi": 200,
+            "shard0": 200,
+            "shard1": 200,
+            "cookie_dicabut": 401,
+            "lulus": true
+          },
+          {
+            "t_mulai_detik": 20.016,
+            "t_selesai_detik": 20.062,
+            "setelah_promosi": true,
+            "sesi": 200,
+            "shard0": 200,
+            "shard1": 200,
+            "cookie_dicabut": 401,
+            "lulus": true
+          }
+        ],
+        "alih_layanan": {
+          "operator_seconds": 8.5,
+          "routes": {
+            "session": "redis-a",
+            "shard0": "pg-b0",
+            "shard1": "pg-a1"
+          },
+          "write_mode": {
+            "session": true,
+            "shard0": false,
+            "shard1": true
+          }
+        },
+        "rto_baca_detik": 20.062,
+        "setelah": {
+          "shard0": {
+            "pasien": {
+              "jumlah": 1000,
+              "sha256": "c15c746561242960243d50e5d0b944b2c049fc83b61a89ed0955e1e308f2b99d"
+            },
+            "rekam_medis": {
+              "jumlah": 1000,
+              "sha256": "cc55f5b084d5b9683cc55004f175aaa5fd587a61aa595ce6c01fdce03223aa34"
+            },
+            "tagihan": {
+              "jumlah": 1000,
+              "sha256": "068159ce25b7323ce2c55418934827b3ea22feb709db99c8bd84db9716c9e3ca"
+            }
+          },
+          "shard1": {
+            "pasien": {
+              "jumlah": 1000,
+              "sha256": "3e339ebe6fa9909db39d5b34bdc5ea4deb818a212b15220abeb1a43bf624f92d"
+            },
+            "rekam_medis": {
+              "jumlah": 1000,
+              "sha256": "8d4767c35395e56c318d7f9c46f38234dbb758fbf23945a9114f31ab120897c1"
+            },
+            "tagihan": {
+              "jumlah": 1000,
+              "sha256": "a6a4d036a80220de0161646b4944684d2ec3b2cc700d7d18e0309f0892145b74"
+            }
+          },
+          "booking": {
+            "jumlah": 2000,
+            "sha256": "01a977109e8bd3dfa04d38164a63f45c3336a2b7bd31129b3fef2c33eff32256"
+          }
+        },
+        "data_pasien_terkonfirmasi_hilang": 0,
+        "tulis_terdegradasi": [
+          {
+            "shard": 0,
+            "http": 503,
+            "durasi_ms": 20.02
+          }
+        ],
+        "rejoin": {
+          "rute": {
+            "session": "redis-a",
+            "shard0": "pg-b0",
+            "shard1": "pg-a1"
+          },
+          "mode": {
+            "session": true,
+            "shard0": true,
+            "shard1": true
+          }
+        },
+        "tulis_pulih": [
+          {
+            "shard": 0,
+            "http": 201,
+            "durasi_ms": 54.11
+          }
+        ],
+        "rto_tulis_detik": 30.687,
+        "durasi_total_detik": 40.625
+      }
+    },
+    "dr_10000": {
+      "source": ".uas/results/dr-10000-hardened.json",
+      "sha256": "aecda37c3f8ee4ded7b7ea51d30f133e3ab4b59609c13d4ef0fe9d56b521e7a0",
+      "evidence": {
+        "status": "lulus",
+        "ukuran": 10000,
+        "target": "zone-a",
+        "fixture": "DR-10000-096341f98c",
+        "sebelum": {
+          "shard0": {
+            "pasien": {
+              "jumlah": 5000,
+              "sha256": "6c1a1af47e7eda73f9ab8c624d8eeeb4741e45ddfbccda311895c5757dc8bfd3"
+            },
+            "rekam_medis": {
+              "jumlah": 5000,
+              "sha256": "aa021b410a3bd6d047c8c414a396b74ccbc8c03b7414cd07f0eed9a2bd7480b7"
+            },
+            "tagihan": {
+              "jumlah": 5000,
+              "sha256": "a58b5e07befb44dcc9256fc045300b3750cf65aee9f323e7b6954dd473023ec1"
+            }
+          },
+          "shard1": {
+            "pasien": {
+              "jumlah": 5000,
+              "sha256": "0a079e2aa9094dce7cbe8e8035a8405e7089895852ef457a13a0cc5dac4d74a4"
+            },
+            "rekam_medis": {
+              "jumlah": 5000,
+              "sha256": "a028e91e92515eb4a463c29ed271f9651194d8239a5b658c226358ba44ed0239"
+            },
+            "tagihan": {
+              "jumlah": 5000,
+              "sha256": "8b9e7510c1d0508818da20711c9d67bfd895f7173c33771f9a6f0a7fd29a9551"
+            }
+          },
+          "booking": {
+            "jumlah": 10000,
+            "sha256": "21932788ee41cf75e17b9fdcae6cdcbcf2a868bd04ac55b07ad1d47085d5f6ea"
+          }
+        },
+        "probe": [
+          {
+            "t_mulai_detik": 0.0,
+            "t_selesai_detik": 0.063,
+            "setelah_promosi": false,
+            "sesi": 200,
+            "shard0": 200,
+            "shard1": 200,
+            "cookie_dicabut": 401,
+            "lulus": true
+          },
+          {
+            "t_mulai_detik": 5.0,
+            "t_selesai_detik": 13.047,
+            "setelah_promosi": false,
+            "sesi": 503,
+            "shard0": 503,
+            "shard1": 503,
+            "cookie_dicabut": 503,
+            "lulus": false
+          },
+          {
+            "t_mulai_detik": 13.047,
+            "t_selesai_detik": 13.078,
+            "setelah_promosi": false,
+            "sesi": 503,
+            "shard0": 503,
+            "shard1": 503,
+            "cookie_dicabut": 503,
+            "lulus": false
+          },
+          {
+            "t_mulai_detik": 18.047,
+            "t_selesai_detik": 20.188,
+            "setelah_promosi": true,
+            "sesi": 200,
+            "shard0": 200,
+            "shard1": 200,
+            "cookie_dicabut": 401,
+            "lulus": true
+          },
+          {
+            "t_mulai_detik": 23.047,
+            "t_selesai_detik": 23.11,
+            "setelah_promosi": true,
+            "sesi": 200,
+            "shard0": 200,
+            "shard1": 200,
+            "cookie_dicabut": 401,
+            "lulus": true
+          },
+          {
+            "t_mulai_detik": 28.047,
+            "t_selesai_detik": 28.172,
+            "setelah_promosi": true,
+            "sesi": 200,
+            "shard0": 200,
+            "shard1": 200,
+            "cookie_dicabut": 401,
+            "lulus": true
+          }
+        ],
+        "alih_layanan": {
+          "operator_seconds": 16.688,
+          "routes": {
+            "session": "redis-b",
+            "shard0": "pg-b0",
+            "shard1": "pg-b1"
+          },
+          "write_mode": {
+            "session": false,
+            "shard0": false,
+            "shard1": false
+          }
+        },
+        "rto_baca_detik": 28.172,
+        "setelah": {
+          "shard0": {
+            "pasien": {
+              "jumlah": 5000,
+              "sha256": "6c1a1af47e7eda73f9ab8c624d8eeeb4741e45ddfbccda311895c5757dc8bfd3"
+            },
+            "rekam_medis": {
+              "jumlah": 5000,
+              "sha256": "aa021b410a3bd6d047c8c414a396b74ccbc8c03b7414cd07f0eed9a2bd7480b7"
+            },
+            "tagihan": {
+              "jumlah": 5000,
+              "sha256": "a58b5e07befb44dcc9256fc045300b3750cf65aee9f323e7b6954dd473023ec1"
+            }
+          },
+          "shard1": {
+            "pasien": {
+              "jumlah": 5000,
+              "sha256": "0a079e2aa9094dce7cbe8e8035a8405e7089895852ef457a13a0cc5dac4d74a4"
+            },
+            "rekam_medis": {
+              "jumlah": 5000,
+              "sha256": "a028e91e92515eb4a463c29ed271f9651194d8239a5b658c226358ba44ed0239"
+            },
+            "tagihan": {
+              "jumlah": 5000,
+              "sha256": "8b9e7510c1d0508818da20711c9d67bfd895f7173c33771f9a6f0a7fd29a9551"
+            }
+          },
+          "booking": {
+            "jumlah": 10000,
+            "sha256": "21932788ee41cf75e17b9fdcae6cdcbcf2a868bd04ac55b07ad1d47085d5f6ea"
+          }
+        },
+        "data_pasien_terkonfirmasi_hilang": 0,
+        "tulis_terdegradasi": [
+          {
+            "shard": 0,
+            "http": 503,
+            "durasi_ms": 8.21
+          },
+          {
+            "shard": 1,
+            "http": 503,
+            "durasi_ms": 6.68
+          }
+        ],
+        "login_terdegradasi_http": 503,
+        "rejoin": {
+          "rute": {
+            "session": "redis-b",
+            "shard0": "pg-b0",
+            "shard1": "pg-b1"
+          },
+          "mode": {
+            "session": true,
+            "shard0": true,
+            "shard1": true
+          }
+        },
+        "tulis_pulih": [
+          {
+            "shard": 0,
+            "http": 201,
+            "durasi_ms": 73.09
+          },
+          {
+            "shard": 1,
+            "http": 201,
+            "durasi_ms": 42.08
+          }
+        ],
+        "rto_tulis_detik": 61.063,
+        "login_pulih_http": 200,
+        "durasi_total_detik": 72.531
+      }
+    },
+    "standby_loss": {
+      "source": ".uas/results/standby-unplanned-retest.json",
+      "sha256": "2a8006e25c7dac1f5e8cdd6512f2f245227d7f388c625968fdf2de459bfa6768",
+      "evidence": {
+        "status": "lulus",
+        "read_during_writes": {
+          "http": 200,
+          "ms": 11.51
+        },
+        "writes_without_standby": [
+          {
+            "http": 503,
+            "ms": 7044.05
+          },
+          {
+            "http": 503,
+            "ms": 7035.74
+          },
+          {
+            "http": 503,
+            "ms": 7018.74
+          },
+          {
+            "http": 503,
+            "ms": 7082.6
+          }
+        ],
+        "standby_recovery_seconds": 9.171,
+        "same_key_after_recovery": [
+          {
+            "http": 201,
+            "ms": 13.12
+          },
+          {
+            "http": 201,
+            "ms": 13.35
+          },
+          {
+            "http": 201,
+            "ms": 24.16
+          },
+          {
+            "http": 201,
+            "ms": 22.1
+          }
+        ],
+        "rows_per_key": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "backup_create": {
+      "source": ".uas/results/backup-create.json",
+      "sha256": "7ea9caa43618e4692adab34af2a048e809428f00ba921d9eae278e936986cc08",
+      "evidence": {
+        "label": "uas-dr-20261128",
+        "created_at": "2026-11-27T18:07:32Z",
+        "seconds": 21.562,
+        "entries": [
+          {
+            "shard": "shard0",
+            "schema": "pasien",
+            "file": "shard0-pasien.dump",
+            "sha256": "1f2f66f57bb71eef53ef40568bcde46b15c060f5249e68b91d8814b6b9a803e4",
+            "tables": {
+              "idempotency": {
+                "rows": 4,
+                "sha256": "1d1e3cec7f63e9d8aebe79949ca71aacb7cea0a79117ecd0bfd11d9c2765efc3"
+              },
+              "meta": {
+                "rows": 3,
+                "sha256": "d584cfe3f6fd41de34c24d60052e1d3d3e045b95c90165a8f96e7f148d5e0eb9"
+              },
+              "pasien": {
+                "rows": 7002,
+                "sha256": "ec56a8976456afbf7509e242beab4cda9e0dc7d7f6025b870c4e877ec663e716"
+              },
+              "rekam_medis": {
+                "rows": 7000,
+                "sha256": "feb66ea6a4370a65c41875687ac66a16f7076f35c1708bcd88385a5ed5bd026c"
+              }
+            }
+          },
+          {
+            "shard": "shard0",
+            "schema": "billing",
+            "file": "shard0-billing.dump",
+            "sha256": "06a21fa2d78eff1e579af416a0a2368a52b1b8733b718315117f720d49a9450d",
+            "tables": {
+              "idempotency": {
+                "rows": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "meta": {
+                "rows": 3,
+                "sha256": "3cd65ae9968a098ce4a37ca137a9ad46fe5861804a7d993ef4520ad721a7960f"
+              },
+              "tagihan": {
+                "rows": 7000,
+                "sha256": "e2cb1f3668603c91f76fbb6514ecdb9bb2a09042c8464eb3b00ebe44aea6c918"
+              }
+            }
+          },
+          {
+            "shard": "shard0",
+            "schema": "dokter",
+            "file": "shard0-dokter.dump",
+            "sha256": "c3701de38854b44ded941e81dd44a8b982d7c4938147fa9c1ff6e2a2dbf4c0ab",
+            "tables": {
+              "dokter": {
+                "rows": 125,
+                "sha256": "c004c1bce0908c541a76257884d71681e322eb0633b4383e70640a1908c82a56"
+              },
+              "idempotency": {
+                "rows": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "meta": {
+                "rows": 3,
+                "sha256": "78b6d3539f86a9e7a021ef3b9e9aa3395975d75e2a276abab6409df1a2dc9c18"
+              }
+            }
+          },
+          {
+            "shard": "shard0",
+            "schema": "jadwal",
+            "file": "shard0-jadwal.dump",
+            "sha256": "c06d018c25969944a9978878c7654ad0a310a4309c2b294d2560aa11622dd4dc",
+            "tables": {
+              "booking": {
+                "rows": 14001,
+                "sha256": "b7e502d811efa99910cafae3a409609c740a04ad70e1010c0b51e6bb701353b3"
+              },
+              "idempotency": {
+                "rows": 3,
+                "sha256": "96b8ec9a6d45fb2142a917f3aca73d02776a770aba149fd73a18ebfca34ecd57"
+              },
+              "jadwal": {
+                "rows": 128,
+                "sha256": "0df72731764803b0ead6e6297301d3631c998adc6d361b015e827923df7f3028"
+              },
+              "meta": {
+                "rows": 3,
+                "sha256": "536c48c24ae6d66858bbb54aee5e6d7109f7b245bf68c7f7b2e8edd8c7efadff"
+              }
+            }
+          },
+          {
+            "shard": "shard0",
+            "schema": "auth",
+            "file": "shard0-auth.dump",
+            "sha256": "fbba4ca3dbb2c23baf8f05a3ef74bfc8edcbc76ee7b480d882e9735a35acb9ff",
+            "tables": {
+              "accounts": {
+                "rows": 20005,
+                "sha256": "df630a8e4fd8bc0530abe55482f04f6b3d8d285ddc23f31ffd4bfbe146199379"
+              }
+            }
+          },
+          {
+            "shard": "shard1",
+            "schema": "pasien",
+            "file": "shard1-pasien.dump",
+            "sha256": "f95b0f7cc7e60163c06b8ab6d2b9128999fba799983ad34c1522f7b502679599",
+            "tables": {
+              "idempotency": {
+                "rows": 5,
+                "sha256": "5c941f2ace03d5182622c89234a7b27491c831224fe3c46626635d06f2366244"
+              },
+              "meta": {
+                "rows": 3,
+                "sha256": "d584cfe3f6fd41de34c24d60052e1d3d3e045b95c90165a8f96e7f148d5e0eb9"
+              },
+              "pasien": {
+                "rows": 7002,
+                "sha256": "371a7df2f85a33e49946dc91e4aec50dfb55dd59e4c083314232473319f7a383"
+              },
+              "rekam_medis": {
+                "rows": 7001,
+                "sha256": "69132562491152aac389139ef0c9bc1bdeddd7c30ced7246ce80054519623f6d"
+              }
+            }
+          },
+          {
+            "shard": "shard1",
+            "schema": "billing",
+            "file": "shard1-billing.dump",
+            "sha256": "1de67fa5cca30517d496fa671b2e9fecaaa9261adbd82dc8b3c7d867599058fa",
+            "tables": {
+              "idempotency": {
+                "rows": 2,
+                "sha256": "0582c92c0408db89f622638cc550fbab10120245c4f72bd534bab525c7958768"
+              },
+              "meta": {
+                "rows": 3,
+                "sha256": "3cd65ae9968a098ce4a37ca137a9ad46fe5861804a7d993ef4520ad721a7960f"
+              },
+              "tagihan": {
+                "rows": 7001,
+                "sha256": "423a1b98c6ef757005665f4128c488c68f80e2d7cc9443ce3c76bde93cd299e5"
+              }
+            }
+          },
+          {
+            "shard": "shard1",
+            "schema": "apotek",
+            "file": "shard1-apotek.dump",
+            "sha256": "0e9105ed07e5bbd276fda628a7e44425e9e58da348a14c087f4a7711b65ed653",
+            "tables": {
+              "idempotency": {
+                "rows": 3,
+                "sha256": "234d69f789682b229b7ed4f8db1f330726e7db311b0927bded7500ddb44ff47a"
+              },
+              "meta": {
+                "rows": 3,
+                "sha256": "a254d5d473e317d6346855d6c8b7f2e7fa5be3cc1aa7b0e5afe58d21e451712c"
+              },
+              "obat": {
+                "rows": 50,
+                "sha256": "b72f089c718a8b779c8e7fc01bfadc43ed78121bc9f0a78f8564a93f21771dca"
+              },
+              "resep": {
+                "rows": 1,
+                "sha256": "90585aac210ee04e64a79fe5f91eb6f55378ef2944c169d67ca352d3122f0fb0"
+              },
+              "resep_item": {
+                "rows": 1,
+                "sha256": "edcea1553cde1dc394fc2fcc8b5e7e94b83ce822d5113dd916220b155c302ca8"
+              }
+            }
+          },
+          {
+            "shard": "shard1",
+            "schema": "rawatinap",
+            "file": "shard1-rawatinap.dump",
+            "sha256": "49f55a89db35e8c6774eb4df8eebef1d89fb7b4c0ec50d32730748e260097a18",
+            "tables": {
+              "admisi": {
+                "rows": 1,
+                "sha256": "614c4edb530a72142dd65c622f7e6851606855e745ea1c09127f39ff90705217"
+              },
+              "idempotency": {
+                "rows": 4,
+                "sha256": "8eec2e20ae4e069e5161606857bffb0debe53a7a21b370dae9da016794786d65"
+              },
+              "kamar": {
+                "rows": 1112,
+                "sha256": "b938ae7b5fd22daae5ed5a61bb18a39b5a2843ed388c5858c558b0ef1f576f90"
+              },
+              "meta": {
+                "rows": 3,
+                "sha256": "39a7f5ddc6bf2d67a73b7fc2980260d8fff9ccee64845793728e7d12da305d2e"
+              },
+              "visite": {
+                "rows": 1,
+                "sha256": "a7a982686b9761d3b965245be5d4129f41b4d2d9f64c08611f6603068406864b"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "backup_restore": {
+      "source": ".uas/results/backup-restore-retest.json",
+      "sha256": "a09fe0195b2336dad1ab36b166e7613154ce15a9f831c9863f6dca8161b10f39",
+      "evidence": {
+        "label": "uas-dr-20261128",
+        "seconds": 34.859,
+        "peak_pg_instances": 5,
+        "entries": [
+          {
+            "shard": "shard0",
+            "schema": "pasien",
+            "tables": 4,
+            "rows": 14009,
+            "match": true
+          },
+          {
+            "shard": "shard0",
+            "schema": "billing",
+            "tables": 3,
+            "rows": 7003,
+            "match": true
+          },
+          {
+            "shard": "shard0",
+            "schema": "dokter",
+            "tables": 3,
+            "rows": 128,
+            "match": true
+          },
+          {
+            "shard": "shard0",
+            "schema": "jadwal",
+            "tables": 4,
+            "rows": 14135,
+            "match": true
+          },
+          {
+            "shard": "shard0",
+            "schema": "auth",
+            "tables": 1,
+            "rows": 20005,
+            "match": true
+          },
+          {
+            "shard": "shard1",
+            "schema": "pasien",
+            "tables": 4,
+            "rows": 14011,
+            "match": true
+          },
+          {
+            "shard": "shard1",
+            "schema": "billing",
+            "tables": 3,
+            "rows": 7006,
+            "match": true
+          },
+          {
+            "shard": "shard1",
+            "schema": "apotek",
+            "tables": 5,
+            "rows": 58,
+            "match": true
+          },
+          {
+            "shard": "shard1",
+            "schema": "rawatinap",
+            "tables": 5,
+            "rows": 1121,
+            "match": true
+          }
+        ]
+      }
+    },
+    "smoke": {
+      "source": ".uas/results/smoke-confirmed-commit.summary.json",
+      "sha256": "60bacd2e3e461edfef405824e0fb1ba22f115c62a03b0160909c09382ff53daf",
+      "evidence": {
+        "result": {
+          "mode": "smoke",
+          "testSessionsReused": false,
+          "targetPeak": 1,
+          "journeysStarted": 1,
+          "journeysCompleted": 1,
+          "journeysFailed": 0,
+          "completionRate": 1,
+          "completionTarget": 1,
+          "completionTargetMet": true
+        },
+        "metrics": {
+          "http_reqs": {
+            "count": 32,
+            "rate": 3.8271559983363277
+          },
+          "http_req_duration": {
+            "p(90)": 970.0608025,
+            "p(95)": 986.3360903,
+            "p(99)": 1685.8532580700012,
+            "max": 1994.05746,
+            "count": 32,
+            "min": 4.265323,
+            "med": 12.9807375
+          },
+          "http_req_failed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 32
+          },
+          "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 1
+          },
+          "http_req_failed{service:jadwal,phase:clinical}": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 4
+          }
+        }
+      }
+    },
+    "journey_30": {
+      "source": ".uas/results/journey-30.summary.json",
+      "sha256": "b45d1d5964e26a333b9f5049bb040d2d610d9140862d87d9565d842b02247da6",
+      "evidence": {
+        "result": {
+          "mode": "journey",
+          "targetPeak": 30,
+          "journeysStarted": 221,
+          "journeysCompleted": 188,
+          "journeysFailed": 33,
+          "completionRate": 0.8506787330316742,
+          "completionTarget": 0.95,
+          "completionTargetMet": false
+        },
+        "metrics": {
+          "http_reqs": {
+            "count": 2748,
+            "rate": 58.35102861383391
+          },
+          "http_req_duration": {
+            "p(95)": 301.03306950000035,
+            "p(99)": 1289.018911180004,
+            "max": 2035.008219,
+            "count": 2748,
+            "min": 2.600052,
+            "med": 15.528816500000001,
+            "p(90)": 138.14406200000008
+          },
+          "http_req_failed": {
+            "rate": 0.012008733624454149,
+            "passes": 33,
+            "fails": 2715
+          },
+          "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 30
+          },
+          "http_req_failed{service:jadwal,phase:clinical}": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 785
+          }
+        }
+      }
+    },
+    "journey_30_reused_sessions": {
+      "source": ".uas/results/journey-30-clinical.summary.json",
+      "sha256": "69b0434afed328670040748a0ea3d1341c865e0d8742e66635d760ad2bdfc83b",
+      "evidence": {
+        "result": {
+          "mode": "journey",
+          "testSessionsReused": true,
+          "targetPeak": 30,
+          "journeysStarted": 244,
+          "journeysCompleted": 223,
+          "journeysFailed": 21,
+          "completionRate": 0.9139344262295082,
+          "completionTarget": 0.95,
+          "completionTargetMet": false
+        },
+        "metrics": {
+          "http_reqs": {
+            "count": 3165,
+            "rate": 65.95369913949413
+          },
+          "http_req_duration": {
+            "min": 2.397644,
+            "med": 12.1866,
+            "p(90)": 80.89725959999997,
+            "p(95)": 106.52785679999997,
+            "p(99)": 212.1678363200004,
+            "max": 1005.078991,
+            "count": 3165
+          },
+          "http_req_failed": {
+            "rate": 0.006635071090047393,
+            "passes": 21,
+            "fails": 3144
+          },
+          "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 30
+          },
+          "http_req_failed{service:jadwal,phase:clinical}": {
+            "rate": 0.015756302521008403,
+            "passes": 15,
+            "fails": 937
+          }
+        }
+      }
+    },
+    "journey_10000_900m": {
+      "source": ".uas/results/journey-10000-local.analysis.json",
+      "sha256": "c755124d2594a2acdd3a0b1a76fd4b8521aa9258b6e28f7e3f3be8ab56029088",
+      "evidence": {
+        "suite": "journey",
+        "label": "journey-10000-local",
+        "generator": "docker (1.5 CPU, 900 MiB)",
+        "started_at": "2026-11-28T01:12:00+07:00",
+        "k6_exit_code": 137,
+        "container_state": {
+          "Status": "exited",
+          "OOMKilled": true,
+          "ExitCode": 137
+        },
+        "k6_summary": null,
+        "raw_metrics": "journey-10000-local.points.ndjson",
+        "settings": {
+          "native": false,
+          "verify_tls": false,
+          "generator_memory": 900,
+          "smoke": false,
+          "targets": "100,500,1000,2500,5000,10000",
+          "ramp": 5,
+          "plateau": 10,
+          "wait_min": 30,
+          "wait_max": 60,
+          "grace": 60,
+          "no_raw": false,
+          "no_fixtures": false
+        }
+      }
+    },
+    "journey_10000_1536m": {
+      "source": ".uas/results/journey-10000-1536m.analysis.json",
+      "sha256": "92721738fe8af3b46371791268f8fdd2883f453590448eb281ce4064d1a66df2",
+      "evidence": {
+        "suite": "journey",
+        "label": "journey-10000-1536m",
+        "generator": "docker (1.5 CPU, 1536 MiB)",
+        "started_at": "2026-11-28T01:22:44+07:00",
+        "k6_exit_code": 137,
+        "container_state": {
+          "Status": "exited",
+          "OOMKilled": true,
+          "ExitCode": 137
+        },
+        "k6_summary": null,
+        "raw_metrics": "journey-10000-1536m.points.ndjson",
+        "settings": {
+          "native": false,
+          "verify_tls": false,
+          "generator_memory": 1536,
+          "smoke": false,
+          "targets": "100,500,1000,2500,5000,10000",
+          "ramp": 5,
+          "plateau": 10,
+          "wait_min": 30,
+          "wait_max": 60,
+          "grace": 60,
+          "no_raw": false,
+          "no_fixtures": false,
+          "reuse_test_sessions": false
+        }
+      },
+      "observed_partial": {
+        "peak_vu": 1000,
+        "fixture_200": 7,
+        "journey_started": 1959,
+        "auth-setup_429": 664,
+        "journey_failed": 959,
+        "auth-setup_200": 230,
+        "clinical_201": 245,
+        "clinical_200": 260,
+        "clinical_503": 35,
+        "auth-setup_0": 261
+      }
+    },
+    "login_500": {
+      "source": ".uas/results/login-500.summary.json",
+      "sha256": "8b6c61dd2616bbcae82f9cac5d078d0e9778ca5c6db61edb2b9c83fba34b9852",
+      "evidence": {
+        "result": {
+          "target": 500,
+          "configuredVUs": 500,
+          "mode": "burst",
+          "started": 500,
+          "startedInPlannedFirstSecond": 500,
+          "earliestOffsetMs": 0,
+          "latestOffsetMs": 98,
+          "observedSendWindowMs": 98,
+          "http200": 49,
+          "http429": 451,
+          "http5xx": 0,
+          "timeouts": 0,
+          "otherOutcomes": 0,
+          "loginHttpP95Ms": 6070.2991206,
+          "issuedCookies": 49,
+          "sampledCookies": 1,
+          "sampledValidCookies": 1,
+          "recoveryToThirdConsecutiveProbeMs": 22170
+        },
+        "metrics": {
+          "http_reqs": {
+            "count": 511,
+            "rate": 19.352370945324942
+          },
+          "http_req_duration": {
+            "count": 511,
+            "min": 1.306773,
+            "med": 1802.600439,
+            "p(90)": 5409.103995,
+            "p(95)": 6026.414056,
+            "p(99)": 6957.359497999999,
+            "max": 7868.327455
+          },
+          "http_req_failed": {
+            "fails": 60,
+            "rate": 0.8825831702544031,
+            "passes": 451
+          },
+          "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 501
+          }
+        }
+      }
+    },
+    "login_batch": {
+      "source": ".uas/results/login-20000-batch.summary.json",
+      "sha256": "70e10b759b5496b168eeb5b92e9f364c1a16e86089cecc0e807e8f2c1e5895ce",
+      "evidence": {
+        "result": {
+          "target": 20000,
+          "configuredVUs": 128,
+          "mode": "bounded-batch",
+          "started": 9633,
+          "startedInPlannedFirstSecond": 851,
+          "earliestOffsetMs": 0,
+          "latestOffsetMs": 254971,
+          "observedSendWindowMs": 254971,
+          "http200": 1900,
+          "http429": 7712,
+          "http5xx": 0,
+          "timeouts": 21,
+          "otherOutcomes": 0,
+          "loginHttpP95Ms": 8030.498208999999,
+          "issuedCookies": 1900,
+          "sampledCookies": 11,
+          "sampledValidCookies": 11,
+          "recoveryToThirdConsecutiveProbeMs": null
+        },
+        "metrics": {
+          "http_reqs": {
+            "count": 9645,
+            "rate": 36.40235976201181
+          },
+          "http_req_duration": {
+            "max": 10001.38867,
+            "count": 9645,
+            "min": 0.08359,
+            "med": 3023.756522,
+            "p(90)": 7076.1540424,
+            "p(95)": 8030.535175,
+            "p(99)": 9037.120340239999
+          },
+          "http_req_failed": {
+            "rate": 0.8017625712804562,
+            "passes": 7733,
+            "fails": 1912
+          },
+          "vus": {
+            "value": 2,
+            "min": 0,
+            "max": 128
+          }
+        }
+      }
+    },
+    "login_20000_900m": {
+      "source": ".uas/results/login-20000-retest.analysis.json",
+      "sha256": "fd572f1cdfd76df700ef5e15e0f4aa80ae52650ac24bd9b6c1e2921d92521571",
+      "evidence": {
+        "suite": "login",
+        "label": "login-20000-retest",
+        "generator": "docker (1.5 CPU, 900 MiB)",
+        "started_at": "2026-11-28T01:10:58+07:00",
+        "k6_exit_code": 137,
+        "container_state": {
+          "Status": "exited",
+          "OOMKilled": true,
+          "ExitCode": 137
+        },
+        "k6_summary": null,
+        "raw_metrics": "login-20000-retest.points.ndjson",
+        "settings": {
+          "native": false,
+          "verify_tls": false,
+          "generator_memory": 900,
+          "vus": 20000,
+          "lead": 10
+        },
+        "send_samples": 0,
+        "busiest_rolling_second_count": 0,
+        "busiest_window_start_offset_ms": null,
+        "send_window_ms": null
+      }
+    },
+    "login_20000_1536m": {
+      "source": ".uas/results/login-20000-1536m.analysis.json",
+      "sha256": "9c91b9bccc079a62856362b5fb813628ef26daa979d6a6411db38d6f648c1e23",
+      "evidence": {
+        "suite": "login",
+        "label": "login-20000-1536m",
+        "generator": "docker (1.5 CPU, 1536 MiB)",
+        "started_at": "2026-11-28T01:21:59+07:00",
+        "k6_exit_code": 137,
+        "container_state": {
+          "Status": "exited",
+          "OOMKilled": true,
+          "ExitCode": 137
+        },
+        "k6_summary": null,
+        "raw_metrics": "login-20000-1536m.points.ndjson",
+        "settings": {
+          "native": false,
+          "verify_tls": false,
+          "generator_memory": 1536,
+          "vus": 20000,
+          "lead": 10
+        },
+        "send_samples": 0,
+        "busiest_rolling_second_count": 0,
+        "busiest_window_start_offset_ms": null,
+        "send_window_ms": null
+      }
+    },
+    "topology": {
+      "source": ".uas/results/topology-delivered.json",
+      "sha256": "86477bf8e4e3a2b5d00b496c2c10c7a2c4e74675f436bf3ef03386d228171393",
+      "evidence": {
+        "routes": {
+          "session": "redis-a",
+          "shard0": "pg-a0",
+          "shard1": "pg-a1"
+        },
+        "mode": {
+          "session": true,
+          "shard0": true,
+          "shard1": true
+        },
+        "cpu": 10.5,
+        "memory_mib": 5824,
+        "replicas": {
+          "ad7ffa9d754e723b9398d4bf4eea0beda793ef160165c5e39c9778650cf19af6": {
+            "name": "service-apotek-a",
+            "domain": "apotek",
+            "zone": "a",
+            "ip": "172.29.0.9",
+            "hostname": "ad7ffa9d754e",
+            "health": "healthy",
+            "number": 1
+          },
+          "85458584f598740f1662ae1f7145f8043186a52d6d1b7fedfbc136372b263249": {
+            "name": "service-apotek-b",
+            "domain": "apotek",
+            "zone": "b",
+            "ip": "172.28.0.4",
+            "hostname": "85458584f598",
+            "health": "healthy",
+            "number": 1
+          },
+          "672e6e52102c7bafaf25f51eddabd7ccef225f71864c0375894b4e55ed5968ff": {
+            "name": "service-auth-a",
+            "domain": "auth",
+            "zone": "a",
+            "ip": "172.29.0.10",
+            "hostname": "672e6e52102c",
+            "health": "healthy",
+            "number": 1
+          },
+          "4d7fc7610c279afc491fb53601a24e71f29df5db8311670332887f286b1a086d": {
+            "name": "service-auth-b",
+            "domain": "auth",
+            "zone": "b",
+            "ip": "172.28.0.5",
+            "hostname": "4d7fc7610c27",
+            "health": "healthy",
+            "number": 1
+          },
+          "4146d089a82ad2ad80911e78dd1e178dc382eee98c373f1b344ff331b8b2110f": {
+            "name": "service-billing-a",
+            "domain": "billing",
+            "zone": "a",
+            "ip": "172.29.0.8",
+            "hostname": "4146d089a82a",
+            "health": "healthy",
+            "number": 1
+          },
+          "e74c83523639901f1cbfe43e82f0342689c898f3225296cca154c2e1c09d10e6": {
+            "name": "service-billing-b",
+            "domain": "billing",
+            "zone": "b",
+            "ip": "172.28.0.8",
+            "hostname": "e74c83523639",
+            "health": "healthy",
+            "number": 1
+          },
+          "eb6f603dee5862b2ebeddc17eefa39f46fc33043baa006ce92884fcb32d90907": {
+            "name": "service-dokter-a",
+            "domain": "dokter",
+            "zone": "a",
+            "ip": "172.29.0.6",
+            "hostname": "eb6f603dee58",
+            "health": "healthy",
+            "number": 1
+          },
+          "3cc6c09954e91626de880bdf0d9ac32a05d7857355c1ce09491efbcbe1d5377b": {
+            "name": "service-dokter-b",
+            "domain": "dokter",
+            "zone": "b",
+            "ip": "172.28.0.7",
+            "hostname": "3cc6c09954e9",
+            "health": "healthy",
+            "number": 1
+          },
+          "62a0b92afcf10a84568eed091a2b11f2b1e35bed8ca59e597fea2fa1ff11f24f": {
+            "name": "service-jadwal-a",
+            "domain": "jadwal",
+            "zone": "a",
+            "ip": "172.29.0.4",
+            "hostname": "62a0b92afcf1",
+            "health": "healthy",
+            "number": 1
+          },
+          "b5f73166b91ae218443f09768f4bfd90767632349208100454d8f11dff12e64b": {
+            "name": "service-jadwal-b",
+            "domain": "jadwal",
+            "zone": "b",
+            "ip": "172.28.0.3",
+            "hostname": "b5f73166b91a",
+            "health": "healthy",
+            "number": 1
+          },
+          "b5bdf81ab69bb1ff2a7a30d68ec2390e43ae445c762b0843af9bc05f647f3cf0": {
+            "name": "service-pasien-a",
+            "domain": "pasien",
+            "zone": "a",
+            "ip": "172.29.0.5",
+            "hostname": "b5bdf81ab69b",
+            "health": "healthy",
+            "number": 1
+          },
+          "8524fffabfaaf0392484cd55a6fd805dfca3fc15b1830488a7dced72c1468223": {
+            "name": "service-pasien-b",
+            "domain": "pasien",
+            "zone": "b",
+            "ip": "172.28.0.6",
+            "hostname": "8524fffabfaa",
+            "health": "healthy",
+            "number": 1
+          },
+          "7e120a7055ff7253597eb316a081e47988674109fac4a9d4e4cd7eca552f813a": {
+            "name": "service-rawat-inap-a",
+            "domain": "rawat-inap",
+            "zone": "a",
+            "ip": "172.29.0.7",
+            "hostname": "7e120a7055ff",
+            "health": "healthy",
+            "number": 1
+          },
+          "2a659d430aaa69e0e7506e9622c527e2bd0df7acc3b66a04e217a8d5f8c5d66c": {
+            "name": "service-rawat-inap-b",
+            "domain": "rawat-inap",
+            "zone": "b",
+            "ip": "172.28.0.9",
+            "hostname": "2a659d430aaa",
+            "health": "healthy",
+            "number": 1
+          }
+        }
+      }
+    }
+  }
+}

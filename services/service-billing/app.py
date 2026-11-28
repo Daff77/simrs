@@ -354,7 +354,12 @@ def tagihan_bayar(tagihan_id):
     if row["status"] == "Lunas":
         return fail("Tagihan sudah lunas", 409)
     metode = str(payload().get("metode") or "Tunai").strip()
-    execute("UPDATE tagihan SET status='Lunas', metode=?, paid_at=? WHERE id=?", (metode, now(), tagihan_id))
+    updated = execute(
+        "UPDATE tagihan SET status='Lunas', metode=?, paid_at=? WHERE id=? AND status <> 'Lunas'",
+        (metode, now(), tagihan_id),
+    )
+    if not updated:
+        return fail("Tagihan sudah lunas", 409)
     return jsonify(query("SELECT * FROM tagihan WHERE id=?", (tagihan_id,), one=True))
 
 
@@ -443,7 +448,8 @@ def rekap():
 
 
 # ------------------------------------------------------------ start
-init_db(SCHEMA, seed)
+if os.environ.get("SIMRS_SKIP_AUTO_INIT") != "1":
+    init_db(SCHEMA, seed)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5006")))

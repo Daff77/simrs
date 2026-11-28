@@ -401,7 +401,8 @@ def rm_delete(rm_id):
 
 
 # ------------------------------------------------------------ start
-init_db(SCHEMA, seed)
+if os.environ.get("SIMRS_SKIP_AUTO_INIT") != "1":
+    init_db(SCHEMA, seed)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5001")))

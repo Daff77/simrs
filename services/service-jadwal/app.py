@@ -229,7 +229,7 @@ STATUS_BOOKING = ("Menunggu", "Diperiksa", "Selesai", "Dibatalkan")
 FIELD_JADWAL = ["dokter_id", "dokter_nama", "poliklinik", "hari", "jam_mulai", "jam_selesai", "kuota_harian"]
 
 BOOKING_SELECT = (
-    "SELECT b.*, j.dokter_nama, j.poliklinik, j.hari, j.jam_mulai, j.jam_selesai "
+    "SELECT b.*, j.dokter_id, j.dokter_nama, j.poliklinik, j.hari, j.jam_mulai, j.jam_selesai "
     "FROM booking b JOIN jadwal j ON j.id = b.jadwal_id"
 )
 
@@ -300,6 +300,10 @@ def booking_rows(tanggal=None, status=None, jadwal_id=None):
     if jadwal_id:
         sql += " AND b.jadwal_id=?"
         args.append(jadwal_id)
+    pasien_id = to_int(request.args.get("pasien_id"))
+    if pasien_id is not None:
+        sql += " AND b.pasien_id=?"
+        args.append(pasien_id)
     sql += " ORDER BY b.tanggal DESC, j.poliklinik, b.no_antrean"
     return query(sql, tuple(args))
 
@@ -466,7 +470,8 @@ def antrean():
 
 
 # ------------------------------------------------------------ start
-init_db(SCHEMA, seed)
+if os.environ.get("SIMRS_SKIP_AUTO_INIT") != "1":
+    init_db(SCHEMA, seed)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5003")))

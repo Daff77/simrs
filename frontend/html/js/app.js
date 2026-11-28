@@ -11,6 +11,16 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 const todayStr = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const ROLE_LABELS = {
+  resepsionis: 'Resepsionis',
+  dokter: 'Dokter',
+  apotek: 'Petugas Apotek',
+  rawat_inap: 'Petugas Rawat Inap',
+  kasir: 'Kasir',
+};
+let authMode = null;
+let session = null;
+const pendingWrites = new Map();
 
 function nextDateForHari(hari) {
   const target = HARI.indexOf(hari);
@@ -73,15 +83,35 @@ async function loadFrontendBadge() {
 
 /* ---------------------------------------------------------------- API */
 async function api(method, url, body) {
-  const opt = { method, headers: {}, cache: 'no-store' };
+  const opt = { method, headers: {}, cache: 'no-store', credentials: 'same-origin' };
   if (body !== undefined) {
     opt.headers['Content-Type'] = 'application/json';
     opt.body = JSON.stringify(body);
   }
+  const activeSession = session;
+  let signature;
+  if (activeSession && !['GET', 'HEAD', 'OPTIONS'].includes(method) && url !== '/api/auth/login') {
+    opt.headers['X-CSRF-Token'] = activeSession.csrf_token;
+    if (!url.startsWith('/api/auth/')) {
+      signature = method + ' ' + url + '\n' + (opt.body || '');
+      if (!pendingWrites.has(signature)) {
+        if (pendingWrites.size >= 20) pendingWrites.delete(pendingWrites.keys().next().value);
+        pendingWrites.set(signature, crypto.randomUUID());
+      }
+      opt.headers['Idempotency-Key'] = pendingWrites.get(signature);
+    }
+  }
   const res = await fetch(url, opt);
+  if (signature && res.status < 500) pendingWrites.delete(signature);
+  if (res.status === 401 && activeSession && session === activeSession) {
+    showLogin('Sesi berakhir. Masuk kembali untuk melanjutkan.');
+  }
   updateApiBadge(res.headers.get('X-Served-By'), url);
   let data = null;
   try { data = await res.json(); } catch (e) { /* respons bukan JSON */ }
+  if (res.ok && url === '/api/auth/me' && data === null && !res.headers.get('Content-Type')?.includes('text/html')) {
+    throw new Error('Informasi sesi tidak valid');
+  }
   if (!res.ok) {
     const err = new Error((data && data.error) || res.statusText || 'Permintaan gagal');
     err.status = res.status;
@@ -111,12 +141,14 @@ async function resolveOptions(opts) {
 
 /* Form modal generik. fields: {k,label,type,required,options,numeric,default,fill,onChange,run,placeholder} */
 async function openForm({ title, fields, values = {}, submitLabel = 'Simpan', onSubmit }) {
+  const version = routeVersion;
   const optMap = {};
   for (const f of fields) {
     if (f.options) {
       try { optMap[f.k] = await resolveOptions(f.options); } catch (e) { optMap[f.k] = []; }
     }
   }
+  if (version !== routeVersion) return;
 
   const itemRowHtml = (f) => `
     <div class="item-row">
@@ -130,15 +162,16 @@ async function openForm({ title, fields, values = {}, submitLabel = 'Simpan', on
     const val = values[f.k] !== undefined ? values[f.k] : (typeof f.default === 'function' ? f.default() : (f.default ?? ''));
     const req = f.required ? ' required' : '';
     const ro = f.readonly ? ' readonly' : '';
-    const label = `<label>${esc(f.label)}${f.required ? ' <span class="req">*</span>' : ''}</label>`;
+    const id = 'field-' + f.k;
+    const label = `<label${f.type === 'items' ? '' : ` for="${id}"`}>${esc(f.label)}${f.required ? ' <span class="req">*</span>' : ''}</label>`;
     let input = '';
     switch (f.type) {
       case 'select':
-        input = `<select class="form-control" name="${f.k}"${req}><option value="">-- pilih --</option>` +
+        input = `<select class="form-control" id="${id}" name="${f.k}"${req}><option value="">-- pilih --</option>` +
           (optMap[f.k] || []).map((o) => `<option value="${esc(o.value)}"${String(o.value) === String(val) ? ' selected' : ''}>${esc(o.label)}</option>`).join('') + '</select>';
         break;
       case 'textarea':
-        input = `<textarea class="form-control" name="${f.k}"${req}${ro}>${esc(val)}</textarea>`;
+        input = `<textarea class="form-control" id="${id}" name="${f.k}"${req}${ro}>${esc(val)}</textarea>`;
         break;
       case 'note':
         return `<div class="field"><div class="note note-warn" id="note-${f.k}" style="display:none"></div></div>`;
@@ -148,7 +181,7 @@ async function openForm({ title, fields, values = {}, submitLabel = 'Simpan', on
         return `<div class="field">${label}<div data-items="${f.k}">${itemRowHtml(f)}</div>
           <button type="button" class="btn btn-outline btn-sm" data-add="${f.k}">+ Tambah obat</button></div>`;
       default:
-        input = `<input class="form-control" name="${f.k}" type="${f.type || 'text'}" value="${esc(val)}" placeholder="${esc(f.placeholder || '')}"${req}${ro}${f.type === 'number' ? ' min="0"' : ''}>`;
+        input = `<input class="form-control" id="${id}" name="${f.k}" type="${f.type || 'text'}" value="${esc(val)}" placeholder="${esc(f.placeholder || '')}"${req}${ro}${f.type === 'number' ? ' min="0"' : ''}>`;
     }
     return `<div class="field">${label}${input}</div>`;
   };
@@ -167,6 +200,22 @@ async function openForm({ title, fields, values = {}, submitLabel = 'Simpan', on
   form.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
 
   const showError = (msg) => { const e = $('#form-error', form); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; };
+
+  const patient = form.elements.pasien_id;
+  const encounter = form.elements.encounter_id;
+  if (patient && encounter) {
+    const patientByEncounter = new Map(optMap.encounter_id.map((entry) => [String(entry.value), String(entry.row.pasien_id)]));
+    function updateEncounters() {
+      for (const option of encounter.options) {
+        option.disabled = !!option.value && patientByEncounter.get(option.value) !== patient.value;
+        option.hidden = option.disabled;
+      }
+      if (encounter.selectedOptions[0]?.disabled) encounter.value = '';
+      encounter.disabled = !patient.value;
+    }
+    patient.addEventListener('change', updateEncounters);
+    updateEncounters();
+  }
 
   // select -> onChange
   for (const f of fields) {
@@ -236,8 +285,12 @@ const optPasien = async () => (await api('GET', '/api/pasien')).map((p) => ({ va
 const optDokterId = async () => (await api('GET', '/api/dokter')).map((d) => ({ value: d.id, label: `${d.nama} - ${d.spesialisasi} (${d.status})`, row: d }));
 const optDokterNama = async () => (await api('GET', '/api/dokter')).map((d) => ({ value: d.nama, label: d.nama, row: d }));
 const optJadwal = async () => (await api('GET', '/api/jadwal')).map((j) => ({ value: j.id, label: `${j.hari} ${j.jam_mulai}-${j.jam_selesai} | ${j.dokter_nama} (${j.poliklinik})`, row: j }));
+const optEncounter = async () => (await api('GET', '/api/jadwal/booking'))
+  .filter((booking) => booking.status !== 'Dibatalkan')
+  .map((booking) => ({ value: booking.id, label: `#${booking.id} · ${booking.tanggal} · ${booking.dokter_nama}`, row: booking }));
 const optObat = async () => (await api('GET', '/api/apotek/obat')).map((o) => ({ value: o.id, label: `${o.nama} - ${o.bentuk} (stok ${o.stok})`, row: o }));
 const optKamarKosong = async () => (await api('GET', '/api/rawat-inap/kamar?status=Tersedia')).map((k) => ({ value: k.id, label: `${k.kode} - ${k.kelas} (${rp(k.tarif_malam)}/malam)`, row: k }));
+const encounterField = { k: 'encounter_id', label: 'Episode pelayanan', type: 'select', options: optEncounter, required: true, noEdit: true, uasOnly: true };
 
 /* ----------------------------------------------------- CRUD generik */
 function crudView(cfg) {
@@ -297,7 +350,8 @@ function crudView(cfg) {
     }
   }
 
-  const editableFields = () => cfg.fields.filter((f) => !f.noEdit);
+  const fields = cfg.fields.filter((f) => !f.uasOnly || authMode === 'uas');
+  const editableFields = () => fields.filter((f) => !f.noEdit && !(authMode === 'uas' && f.immutableInUas));
 
   el.addEventListener('click', async (ev) => {
     const t = ev.target;
@@ -305,7 +359,7 @@ function crudView(cfg) {
     if (t.matches('[data-create]')) {
       return openForm({
         title: 'Tambah ' + cfg.single,
-        fields: cfg.fields,
+        fields,
         onSubmit: async (data) => {
           if (typeof cfg.create === 'function') await cfg.create(data);
           else await api('POST', cfg.endpoint, data);
@@ -370,7 +424,7 @@ const pasienCfg = {
     { k: 'jaminan', label: 'Jaminan', render: (r) => badge(r.jaminan) }, { k: 'alergi', label: 'Riwayat Alergi' },
   ],
   fields: [
-    { k: 'nik', label: 'NIK (16 digit)', required: true, placeholder: '3201010101010001' },
+    { k: 'nik', label: 'NIK (16 digit)', required: true, placeholder: '3201010101010001', immutableInUas: true },
     { k: 'nama', label: 'Nama lengkap', required: true },
     { k: 'tgl_lahir', label: 'Tanggal lahir', type: 'date', required: true },
     { k: 'jaminan', label: 'Jenis jaminan', type: 'select', options: ['BPJS', 'Umum'], required: true },
@@ -385,7 +439,8 @@ const rmCfg = {
     { k: 'tanda_vital', label: 'Tanda Vital' }, { k: 'diagnosis', label: 'Diagnosis' }, { k: 'tindakan', label: 'Tindakan' }, { k: 'dokter', label: 'Dokter' },
   ],
   fields: [
-    { k: 'pasien_id', label: 'Pasien', type: 'select', options: optPasien, numeric: true, required: true },
+    { k: 'pasien_id', label: 'Pasien', type: 'select', options: optPasien, required: true, immutableInUas: true },
+    encounterField,
     { k: 'tanggal', label: 'Tanggal', type: 'date', default: todayStr, required: true },
     { k: 'keluhan', label: 'Keluhan', type: 'textarea', required: true },
     { k: 'tanda_vital', label: 'Tanda vital', placeholder: 'TD 120/80, Suhu 37.0, Nadi 80' },
@@ -449,7 +504,8 @@ const bookingCfg = {
     { param: 'status', label: 'Status', type: 'select', options: ['', 'Menunggu', 'Diperiksa', 'Selesai', 'Dibatalkan'] },
   ],
   columns: [
-    { k: 'no_antrean', label: 'No', render: (r) => `<strong>${esc(r.no_antrean)}</strong>` }, { k: 'tanggal', label: 'Tanggal' },
+    { k: 'no_antrean', label: 'No', render: (r) => `<strong>${esc(r.no_antrean)}</strong>` }, { k: 'id', label: 'ID Episode' },
+    { k: 'tanggal', label: 'Tanggal' },
     { k: 'poliklinik', label: 'Poliklinik' }, { k: 'dokter_nama', label: 'Dokter' }, { k: 'pasien_nama', label: 'Pasien' },
     { k: 'status', label: 'Status', render: (r) => badge(r.status) },
   ],
@@ -458,7 +514,7 @@ const bookingCfg = {
       k: 'jadwal_id', label: 'Jadwal dokter', type: 'select', options: optJadwal, numeric: true, required: true,
       onChange: (row, form) => { if (row) form.elements.tanggal.value = nextDateForHari(row.hari); },
     },
-    { k: 'pasien_id', label: 'Pasien', type: 'select', options: optPasien, numeric: true, required: true, fill: { pasien_nama: (r) => r.nama } },
+    { k: 'pasien_id', label: 'Pasien', type: 'select', options: optPasien, required: true, fill: { pasien_nama: (r) => r.nama } },
     { k: 'tanggal', label: 'Tanggal kunjungan (harus sesuai hari jadwal)', type: 'date', default: todayStr, required: true },
   ],
   actions: [
@@ -521,20 +577,21 @@ const resepCfg = {
   ],
   fields: [
     {
-      k: 'pasien_id', label: 'Pasien', type: 'select', options: optPasien, numeric: true, required: true,
+      k: 'pasien_id', label: 'Pasien', type: 'select', options: optPasien, required: true,
       fill: { pasien_nama: (r) => r.nama, alergi_pasien: (r) => r.alergi },
       onChange: (row, form) => {
         const n = $('#note-info', form);
         if (row && row.alergi && row.alergi.trim() !== '-') { n.style.display = 'block'; n.textContent = 'Riwayat alergi pasien: ' + row.alergi; } else n.style.display = 'none';
       },
     },
+    encounterField,
     { k: 'info', label: '', type: 'note' },
     { k: 'dokter_nama', label: 'Dokter peresep', type: 'select', options: optDokterNama, required: true },
     { k: 'items', label: 'Daftar obat', type: 'items', options: optObat },
   ],
   actions: [
     {
-      label: 'Serahkan Obat', show: (r) => r.status === 'Menunggu',
+      label: 'Serahkan Obat', roles: ['apotek'], show: (r) => r.status === 'Menunggu',
       run: async (r, reload) => { await api('POST', '/api/apotek/resep/' + r.id + '/serahkan'); toast('Obat diserahkan, stok berkurang'); reload(); },
     },
     {
@@ -577,7 +634,8 @@ const admisiCfg = {
   ],
   fields: [
     { k: 'kamar_id', label: 'Kamar / bed tersedia', type: 'select', options: optKamarKosong, numeric: true, required: true },
-    { k: 'pasien_id', label: 'Pasien', type: 'select', options: optPasien, numeric: true, required: true, fill: { pasien_nama: (r) => r.nama } },
+    { k: 'pasien_id', label: 'Pasien', type: 'select', options: optPasien, required: true, fill: { pasien_nama: (r) => r.nama } },
+    encounterField,
     { k: 'dokter_nama', label: 'Dokter penanggung jawab', type: 'select', options: optDokterNama },
     { k: 'diagnosis', label: 'Diagnosis awal' },
   ],
@@ -603,7 +661,7 @@ const admisiCfg = {
       },
     },
     {
-      label: 'Check-Out', show: (r) => r.status === 'Dirawat',
+      label: 'Check-Out', roles: ['rawat_inap'], show: (r) => r.status === 'Dirawat',
       run: async (r, reload) => openForm({
         title: 'Pemulangan (Check-Out) - ' + r.pasien_nama,
         submitLabel: 'Pulangkan Pasien',
@@ -626,21 +684,27 @@ const tagihanCfg = {
   ],
   fields: [
     {
-      k: 'pasien_id', label: 'Pasien', type: 'select', options: optPasien, numeric: true, required: true, noEdit: true,
+      k: 'pasien_id', label: 'Pasien', type: 'select', options: optPasien, required: true, noEdit: true,
       fill: { pasien_nama: (r) => r.nama, jaminan: (r) => r.jaminan },
     },
+    encounterField,
     { k: 'dokter_id', label: 'Dokter konsultasi (untuk rekap otomatis)', type: 'select', options: optDokterId, numeric: true, noEdit: true },
     {
       k: 'rekap', label: 'Rekap Otomatis dari Dokter, Apotek & Rawat Inap', type: 'button', noEdit: true,
       run: async (form) => {
         const pid = form.elements.pasien_id.value;
         if (!pid) throw new Error('Pilih pasien terlebih dahulu');
-        const did = form.elements.dokter_id.value;
-        const r = await api('GET', '/api/billing/rekap?pasien_id=' + pid + (did ? '&dokter_id=' + did : ''));
+        const query = new URLSearchParams({ pasien_id: pid });
+        const episode = form.elements.encounter_id?.value;
+        if (authMode === 'uas' && !episode) throw new Error('Pilih episode pelayanan terlebih dahulu');
+        if (episode) query.set('encounter_id', episode);
+        const doctor = form.elements.dokter_id.value;
+        if (doctor) query.set('dokter_id', doctor);
+        const r = await api('GET', '/api/billing/rekap?' + query);
+        if (r.peringatan?.length) throw new Error(r.peringatan.join(' | '));
         form.elements.biaya_konsultasi.value = r.biaya_konsultasi;
         form.elements.biaya_obat.value = r.biaya_obat;
         form.elements.biaya_rawat.value = r.biaya_rawat;
-        if (r.peringatan.length) throw new Error(r.peringatan.join(' | '));
         toast('Rekap terisi: total ' + rp(r.total));
       },
     },
@@ -663,6 +727,7 @@ const tagihanCfg = {
 
 /* ------------------------------------------------------------ halaman */
 let current = null;
+let routeVersion = 0;
 
 function tabbedPage(tabs) {
   const wrap = document.createElement('div');
@@ -799,36 +864,198 @@ async function infraView() {
   return { el, destroy: () => {} };
 }
 
+function roleConfig(cfg, editRoles) {
+  if (!session) return cfg;
+  const canEdit = editRoles.includes(session.role);
+  return {
+    ...cfg,
+    create: canEdit && cfg.create,
+    update: canEdit && cfg.update,
+    remove: canEdit && cfg.remove,
+    actions: cfg.actions?.filter((action) => !action.roles || action.roles.includes(session.role)),
+  };
+}
+
 const PAGES = [
-  { id: 'dashboard', label: 'Dashboard', build: dashboardView },
-  { id: 'pasien', label: 'Pasien & EMR', build: () => tabbedPage([{ label: 'Registrasi Pasien', cfg: pasienCfg }, { label: 'Rekam Medis', cfg: rmCfg }]) },
-  { id: 'dokter', label: 'Dokter', build: () => tabbedPage([{ label: 'Data Dokter', cfg: dokterCfg }]) },
-  { id: 'jadwal', label: 'Jadwal & Antrean', build: () => tabbedPage([{ label: 'Booking & Antrean', cfg: bookingCfg }, { label: 'Jadwal Praktik', cfg: jadwalCfg }]) },
-  { id: 'apotek', label: 'Apotek', build: () => tabbedPage([{ label: 'e-Resep', cfg: resepCfg }, { label: 'Katalog Obat', cfg: obatCfg }]) },
-  { id: 'rawat-inap', label: 'Rawat Inap', build: () => tabbedPage([{ label: 'Admisi & Pemulangan', cfg: admisiCfg }, { label: 'Bangsal & Bed', cfg: kamarCfg }]) },
-  { id: 'billing', label: 'Billing & Kasir', build: () => tabbedPage([{ label: 'Tagihan', cfg: tagihanCfg }]) },
-  { id: 'infra', label: 'Infrastruktur & DR', build: infraView },
+  { id: 'dashboard', label: 'Dashboard', roles: [], build: dashboardView },
+  {
+    id: 'pasien', label: 'Pasien & EMR', roles: ['resepsionis', 'dokter'],
+    build: () => tabbedPage([
+      {
+        label: 'Registrasi Pasien',
+        cfg: roleConfig(authMode === 'uas' ? { ...pasienCfg, remove: false } : pasienCfg, ['resepsionis']),
+      },
+      ...(!session || session.role === 'dokter' ? [{ label: 'Rekam Medis', cfg: rmCfg }] : []),
+    ]),
+  },
+  { id: 'dokter', label: 'Dokter', roles: ['dokter'], build: () => tabbedPage([{ label: 'Data Dokter', cfg: dokterCfg }]) },
+  {
+    id: 'jadwal', label: 'Jadwal & Antrean', roles: ['resepsionis', 'dokter'],
+    build: () => tabbedPage([
+      { label: 'Booking & Antrean', cfg: roleConfig(bookingCfg, ['resepsionis']) },
+      { label: 'Jadwal Praktik', cfg: roleConfig(jadwalCfg, ['resepsionis']) },
+    ]),
+  },
+  {
+    id: 'apotek', label: 'Apotek', roles: ['dokter', 'apotek'],
+    build: () => tabbedPage([
+      { label: 'e-Resep', cfg: roleConfig(resepCfg, ['dokter']) },
+      { label: 'Katalog Obat', cfg: roleConfig(obatCfg, ['apotek']) },
+    ]),
+  },
+  {
+    id: 'rawat-inap', label: 'Rawat Inap', roles: ['dokter', 'rawat_inap'],
+    build: () => tabbedPage([
+      { label: 'Admisi & Pemulangan', cfg: roleConfig(admisiCfg, ['rawat_inap']) },
+      { label: 'Bangsal & Bed', cfg: roleConfig(kamarCfg, ['rawat_inap']) },
+    ]),
+  },
+  {
+    id: 'billing', label: 'Billing & Kasir', roles: ['kasir'],
+    build: () => tabbedPage([
+      { label: 'Tagihan', cfg: authMode === 'uas' ? { ...tagihanCfg, update: false, remove: false } : tagihanCfg },
+    ]),
+  },
+  { id: 'infra', label: 'Infrastruktur & DR', roles: Object.keys(ROLE_LABELS), build: infraView },
 ];
 
+function availablePages() {
+  if (authMode === 'legacy') return PAGES;
+  if (!session) return [];
+  return PAGES.filter((page) => page.roles.includes(session.role));
+}
+
 function buildNav() {
-  $('#nav').innerHTML = PAGES.map((p) => `<a href="#/${p.id}" data-page="${p.id}">${esc(p.label)}</a>`).join('');
+  $('#nav').innerHTML = availablePages().map((p) => `<a href="#/${p.id}" data-page="${p.id}">${esc(p.label)}</a>`).join('');
+}
+
+function clearPage() {
+  routeVersion += 1;
+  closeModal();
+  if (current) current.destroy();
+  current = null;
+  $('#view').replaceChildren();
 }
 
 async function route() {
-  const id = (location.hash.replace('#/', '') || 'dashboard');
-  const page = PAGES.find((p) => p.id === id) || PAGES[0];
-  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === page.id));
+  const pages = availablePages();
+  if (!pages.length) return;
+  const id = location.hash.replace('#/', '');
+  const page = pages.find((p) => p.id === id) || pages[0];
+  if (id !== page.id && authMode === 'uas') history.replaceState(null, '', '#/' + page.id);
+  document.querySelectorAll('#nav a').forEach((link) => {
+    const active = link.dataset.page === page.id;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
   $('#page-title').textContent = page.label;
-  closeModal();
-  if (current) current.destroy();
-  const view = $('#view');
-  view.innerHTML = '';
-  current = await page.build();
-  view.appendChild(current.el);
+  clearPage();
+  const version = routeVersion;
+  const next = await page.build();
+  if (version !== routeVersion) {
+    next.destroy();
+    return;
+  }
+  current = next;
+  $('#view').appendChild(current.el);
+}
+
+function setSessionGate(message, { login = false, retry = false } = {}) {
+  clearPage();
+  session = null;
+  pendingWrites.clear();
+  $('#dashboard-app').hidden = true;
+  $('#session-gate').hidden = false;
+  $('#session-status').hidden = !message;
+  $('#session-status').textContent = message;
+  $('#login-form').hidden = !login;
+  $('#session-retry').hidden = !retry;
+  if (login) $('#login-username').focus();
+  if (retry) $('#session-retry button').focus();
+}
+
+function showLogin(message = '') {
+  setSessionGate(message, { login: true });
+}
+
+function showApplication(account) {
+  if (authMode === 'uas' && (!account || !Object.hasOwn(ROLE_LABELS, account.role) || !account.username || !account.csrf_token)) {
+    throw new Error('Informasi akun tidak valid');
+  }
+  session = account;
+  $('#session-gate').hidden = true;
+  $('#dashboard-app').hidden = false;
+  $('#session-account').hidden = !account;
+  $('#account-label').textContent = account ? account.username + ' · ' + ROLE_LABELS[account.role] : '';
+  buildNav();
+  loadFrontendBadge();
+  route();
+}
+
+async function checkSession() {
+  setSessionGate('Memeriksa sesi…');
+  try {
+    const account = await api('GET', '/api/auth/me');
+    // The legacy gateway returns the frontend HTML for routes it does not expose.
+    authMode = account === null ? 'legacy' : 'uas';
+    showApplication(account);
+  } catch (err) {
+    if (err.status === 404) {
+      authMode = 'legacy';
+      showApplication(null);
+    } else if (err.status === 401) {
+      authMode = 'uas';
+      showLogin();
+    } else {
+      setSessionGate('Pemeriksaan sesi gagal. Coba lagi dalam beberapa saat.', { retry: true });
+    }
+  }
+}
+
+async function logIn(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const error = $('#login-error');
+  const button = $('button[type="submit"]', form);
+  error.textContent = '';
+  error.style.display = 'none';
+  button.disabled = true;
+  button.textContent = 'Memproses…';
+  try {
+    const account = await api('POST', '/api/auth/login', {
+      username: form.elements.username.value.trim(),
+      password: form.elements.password.value,
+    });
+    authMode = 'uas';
+    showApplication(account);
+    form.reset();
+    $('#page-title').focus();
+  } catch (err) {
+    error.textContent = err.status ? err.message : 'Gagal menghubungi layanan masuk. Coba lagi.';
+    error.style.display = 'block';
+  } finally {
+    button.textContent = 'Masuk';
+    button.disabled = false;
+  }
+}
+
+async function logOut(event) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    await api('POST', '/api/auth/logout');
+    showLogin('Anda sudah keluar.');
+  } catch (err) {
+    if (err.status !== 401) toast(err.message, 'error');
+  } finally {
+    button.disabled = false;
+  }
 }
 
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 window.addEventListener('hashchange', route);
-buildNav();
-loadFrontendBadge();
-route();
+$('#login-form').addEventListener('submit', logIn);
+$('#logout').addEventListener('click', logOut);
+$('#session-retry button').addEventListener('click', checkSession);
+checkSession();

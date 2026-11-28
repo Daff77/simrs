@@ -1,4 +1,5 @@
 .env
+.uas
 .git
 backup
 **/__pycache__

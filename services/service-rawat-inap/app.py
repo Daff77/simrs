@@ -373,6 +373,11 @@ def admisi_list():
     if pasien_id is not None:
         sql += " AND pasien_id=?"
         args.append(pasien_id)
+    if os.environ.get("SIMRS_SKIP_AUTO_INIT") == "1":
+        encounter_id = to_int(request.args.get("encounter_id"))
+        if encounter_id is not None:
+            sql += " AND encounter_id=?"
+            args.append(encounter_id)
     sql += " ORDER BY id DESC"
     return jsonify([hitung(a) for a in query(sql, tuple(args))])
 
@@ -406,7 +411,7 @@ def admisi_checkin():
         if kamar["status"] != "Tersedia":
             conn.rollback()
             return fail("Kamar %s berstatus %s, tidak bisa dipakai check-in" % (kamar["kode"], kamar["status"]), 409)
-        conn.execute("SELECT pg_advisory_xact_lock(hashtext(?), ?)", ("admisi-pasien", pasien_id))
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", (f"admisi-pasien:{pasien_id}",))
         aktif = conn.execute(
             "SELECT kamar_kode FROM admisi WHERE pasien_id=? AND status='Dirawat'", (pasien_id,)
         ).fetchone()
@@ -480,7 +485,8 @@ def visite_create(admisi_id):
 
 
 # ------------------------------------------------------------ start
-init_db(SCHEMA, seed)
+if os.environ.get("SIMRS_SKIP_AUTO_INIT") != "1":
+    init_db(SCHEMA, seed)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5005")))

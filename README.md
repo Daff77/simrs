@@ -1,5 +1,37 @@
 # SIMRS Medis Cloud — Praktikum Cloud Computing
 
+## Menjalankan implementasi UAS
+
+Implementasi UAS memakai proyek Compose `simrs-uas`, port HTTPS 8443, dan volume tersendiri. Jalankan perintah berikut dari direktori repositori dengan Docker Desktop, Python 3.10+, dan OpenSSL tersedia.
+
+```powershell
+python -m uas.ops start
+python -m uas.ops status
+```
+
+Buka `https://127.0.0.1:8443`. Sertifikat buatan sendiri berlaku untuk demo lokal. Akun petugas sintetis adalah `resepsionis`, `dokter`, `apotek`, `rawat_inap`, dan `kasir`. Password demo dibuat oleh operator saat pertama kali menjalankan stack dan tersimpan pada `AUTH_DEMO_PASSWORD` di `.uas/.env`.
+
+| Kebutuhan | Perintah |
+|---|---|
+| Periksa login, hak akses, sesi, sharding, dan idempotensi | `python -m uas.check_http --base https://127.0.0.1:8443 --stop-instance` |
+| Siapkan jadwal, obat, dan kamar sintetis untuk k6 | `python -m uas.ops fixtures` |
+| Smoke test perjalanan pasien | `python -m uas.perf journey --label smoke-local --smoke` |
+| Profil perjalanan penuh | `python -m uas.perf journey --label journey-10000` |
+| Profil burst login | `python -m uas.perf login --label login-20000 --vus 20000` |
+| Scale-out lalu scale-in manual | `python -m uas.ops scale pasien b 2`, lalu `python -m uas.ops scale pasien b 1` |
+| Controller autoscaling | `python -m uas.ops watch` |
+| DR 2.000 pasien | `python -m uas.check_dr 2000 shard0 --base https://127.0.0.1:8443 --out .uas/results/dr-2000.json --rejoin` |
+| DR 10.000 pasien | `python -m uas.check_dr 10000 zone-a --base https://127.0.0.1:8443 --out .uas/results/dr-10000.json --rejoin` |
+| Kehilangan standby saat transaksi berjalan | `python -m uas.check_standby --out .uas/results/standby-unplanned.json` |
+| Backup dan restore terverifikasi | `python -m uas.backup create demo-uas`, lalu `python -m uas.backup restore demo-uas` |
+| Validasi bundle historis secara offline | `python -m uas.legacy bundle.json --manifest validasi.json` |
+
+Uji DR sengaja menghentikan node di proyek UAS. `rejoin` mengembalikan redundansi dan membiarkan primary yang sudah dipromosikan tetap aktif. Jika promosi terputus, jalankan kembali perintah dan target failover yang sama agar operasi dilanjutkan dari jurnal. Antara drill, gunakan `python -m uas.ops failback shard0` lalu `python -m uas.ops rejoin shard0` untuk mengembalikan shard pertama ke Zone A. Gunakan target `zone-a` untuk mengembalikan seluruh topologi awal setelah drill kedua. Jalankan backup saat mutasi dapat dijeda. Hasil lokal tersedia di `.uas/results` dan arsip database di `.uas/backups`.
+
+Untuk impor historis, siapkan bundle yang disetujui dan gunakan `python -m uas.ops start --legacy-bundle bundle.json` pada proyek UAS kosong. Jalur tersebut menahan mutasi saat memvalidasi dan mengimpor data. Simpan sumber dan manifest selama verifikasi.
+
+Lihat [rancangan yang disetujui](docs/RANCANGAN_UAS.md) dan [laporan implementasi dan pengujian](docs/LAPORAN_UAS.md). Panduan praktikum awal di bawah memakai konfigurasi Compose awal.
+
 Proyek simulasi **Sistem Informasi Manajemen Rumah Sakit (SIMRS)** berbasis Docker. Arsitektur aplikasi terdiri dari Web UI, Nginx API Gateway/Load Balancer, enam microservices, dan PostgreSQL. Setiap microservice menggunakan database PostgreSQL sendiri; database-database tersebut berada dalam satu container PostgreSQL dan satu named volume Compose.
 
 Anggota Kelompok 4: **Yudis, Agra, Qosi, Diaz, Daffa**

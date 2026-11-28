@@ -8,6 +8,26 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <section id="session-gate" class="panel" aria-labelledby="session-title" style="width:calc(100% - 2rem);max-width:28rem;margin:clamp(1rem,8vh,5rem) auto">
+    <div class="panel-head"><h1 id="session-title">Masuk ke SIMRS</h1></div>
+    <p id="session-status" role="status">Memeriksa sesi…</p>
+    <form id="login-form" hidden>
+      <div class="form-error" id="login-error" role="alert"></div>
+      <div class="field">
+        <label for="login-username">Nama pengguna</label>
+        <input class="form-control" id="login-username" name="username" autocomplete="username" maxlength="64" required>
+      </div>
+      <div class="field">
+        <label for="login-password">Kata sandi</label>
+        <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+      </div>
+      <button class="btn" type="submit">Masuk</button>
+    </form>
+    <div id="session-retry" hidden><button class="btn btn-outline" type="button">Coba lagi</button></div>
+    <noscript><p>Aktifkan JavaScript untuk membuka SIMRS.</p></noscript>
+  </section>
+
+  <div id="dashboard-app" hidden>
   <div class="app">
     <aside class="sidebar">
       <div class="brand">
@@ -23,18 +43,23 @@
 
     <div class="main">
       <header class="topbar">
-        <h1 id="page-title">Dashboard</h1>
+        <h1 id="page-title" tabindex="-1">Dashboard</h1>
         <div class="badges">
           <span class="chip" id="badge-fe" title="Container yang melayani halaman web (frontend-web)">Frontend: ...</span>
           <span class="chip chip-accent" id="badge-api" title="Container backend yang melayani request API terakhir">API: -</span>
+          <div id="session-account" hidden>
+            <span class="chip" id="account-label"></span>
+            <button class="btn btn-outline btn-sm" id="logout" type="button">Keluar</button>
+          </div>
         </div>
       </header>
       <main id="view"></main>
     </div>
   </div>
+  </div>
 
   <div id="modal-root"></div>
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status"></div>
 
   <script src="js/app.js"></script>
 </body>

@@ -305,7 +305,7 @@ def cek_alergi(alergi, obat):
     return [k for k in kata_alergi(alergi) if k in jerami]
 
 
-def resep_dengan_item(resep_id=None, pasien_id=None, status=None):
+def resep_dengan_item(resep_id=None, pasien_id=None, status=None, encounter_id=None):
     sql = "SELECT * FROM resep WHERE 1=1"
     args = []
     if resep_id is not None:
@@ -317,6 +317,9 @@ def resep_dengan_item(resep_id=None, pasien_id=None, status=None):
     if status:
         sql += " AND status=?"
         args.append(status)
+    if encounter_id is not None:
+        sql += " AND encounter_id=?"
+        args.append(encounter_id)
     sql += " ORDER BY id DESC"
     rows = query(sql, tuple(args))
     for r in rows:
@@ -407,7 +410,8 @@ def validasi_alergi():
 @app.get(ROUTE + "/resep")
 def resep_list():
     return jsonify(resep_dengan_item(
-        pasien_id=to_int(request.args.get("pasien_id")), status=request.args.get("status")
+        pasien_id=to_int(request.args.get("pasien_id")), status=request.args.get("status"),
+        encounter_id=to_int(request.args.get("encounter_id")) if os.environ.get("SIMRS_SKIP_AUTO_INIT") == "1" else None,
     ))
 
 
@@ -428,10 +432,14 @@ def resep_create():
         return fail("Isi pasien, dokter, dan minimal satu obat pada resep")
     baris = []
     konflik = []
+    obat_terpilih = set()
     for it in items:
         obat = query("SELECT * FROM obat WHERE id=?", (to_int(it.get("obat_id")),), one=True)
         if not obat:
             return fail("Obat dengan id %s tidak ditemukan" % it.get("obat_id"), 404)
+        if obat["id"] in obat_terpilih:
+            return fail("Gabungkan obat yang sama ke satu item resep")
+        obat_terpilih.add(obat["id"])
         jumlah = to_int(it.get("jumlah"))
         if jumlah is None or jumlah < 1:
             return fail("Jumlah obat %s harus minimal 1" % obat["nama"])
@@ -505,7 +513,8 @@ def resep_batal(resep_id):
 
 
 # ------------------------------------------------------------ start
-init_db(SCHEMA, seed)
+if os.environ.get("SIMRS_SKIP_AUTO_INIT") != "1":
+    init_db(SCHEMA, seed)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5004")))
