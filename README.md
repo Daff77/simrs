@@ -2,6 +2,44 @@
 
 ## Menjalankan implementasi UAS
 
+### Pengujian mandiri di Windows
+
+1. Siapkan Docker Desktop, Python 3.10 atau lebih baru, dan OpenSSL. Skrip juga dapat menemukan OpenSSL dari instalasi Git for Windows pada lokasi standarnya.
+2. Buka Docker Desktop dan tunggu sampai aktif. Jalankan [`Tes_SIMRS.bat`](Tes_SIMRS.bat) dari folder repositori.
+3. Pilih **1** dan tunggu pesan `SIMRS UAS siap`. Browser akan membuka [SIMRS UAS](https://127.0.0.1:8443). Pilih **2** untuk membuka kembali halaman.
+4. Pilih **3** untuk menampilkan akun dan kata sandi demo. Sistem membuat kata sandi pada konfigurasi awal dan menyimpannya di `.uas/.env` sebagai `AUTH_DEMO_PASSWORD`. Kelima akun memakai kata sandi demo yang sama.
+5. Pilih **4** untuk menjalankan tes HTTP, **5** untuk menjalankan smoke test k6, dan **6** untuk membuka folder hasil. Pilih **0** untuk menutup menu.
+
+#### Login dan hak akses
+
+| Nama pengguna | Yang dapat diperiksa |
+|---|---|
+| `resepsionis` | Registrasi Pasien dan Booking & Antrean. Menu Billing & Kasir tidak tampil. |
+| `dokter` | Rekam Medis dan e-Resep. |
+| `apotek` | Katalog Obat dan e-Resep. |
+| `rawat_inap` | Admisi & Pemulangan serta Bangsal & Bed. |
+| `kasir` | Billing & Kasir dengan tab Tagihan. |
+
+Coba login dengan kata sandi keliru dan pastikan akses ditolak. Setelah login berhasil, klik **Keluar** dan muat ulang halaman untuk memastikan formulir login tampil kembali. Gunakan akun demo dan data pasien sintetis.
+
+#### Membaca hasil tes
+
+- **Tes HTTP.** Menu **4** menampilkan hasil dan menyimpan JSON di `.uas/results/cek-http-*.json`. Cari `"status": "lulus"`. Jika statusnya `gagal`, baca kolom `error`. Tes mencakup login, pembatasan akses, sesi, registrasi pasien, penanganan permintaan ganda, dan logout.
+- **Smoke test k6.** Menu **5** menyiapkan jadwal, obat, dan kamar sintetis, lalu menjalankan alur pasien sampai penagihan dengan beban kecil. Ringkasan dan analisis tersimpan di `.uas/results`. Periksa hasil pemeriksaan fungsi, ambang batas k6, dan pesan di terminal sebelum mencatat hasil sebagai lulus.
+- **Bukti demo.** Simpan tangkapan layar menu resepsionis dan kasir, status tes HTTP, serta ringkasan k6. Tutup tampilan kata sandi sebelum mengambil tangkapan layar.
+
+#### Jika muncul kendala
+
+| Gejala | Yang perlu diperiksa |
+|---|---|
+| Docker belum siap | Buka Docker Desktop dan coba kembali setelah Docker aktif. |
+| `python` tidak ditemukan | Pastikan Python 3.10+ tersedia melalui `PATH` dengan menjalankan `python --version`. |
+| Sertifikat tidak dipercaya | HTTPS lokal memakai sertifikat buatan sendiri. Periksa bahwa alamatnya tepat `https://127.0.0.1:8443`. Jika browser menyatakan peringatan sebelumnya dimatikan, pilih **Turn on warnings** untuk mengaktifkannya kembali. |
+| Browser tidak bisa membuka halaman | Jalankan menu **1** dan periksa pesan kesalahan. Dari root repositori, jalankan `python -m uas.ops status` untuk memeriksa status replika. |
+| Kata sandi belum tersedia | Selesaikan menu **1**, lalu buka menu **3** kembali. |
+
+### Menjalankan dari terminal
+
 Implementasi UAS memakai proyek Compose `simrs-uas`, port HTTPS 8443, dan volume tersendiri. Jalankan perintah berikut dari direktori repositori dengan Docker Desktop, Python 3.10+, dan OpenSSL tersedia.
 
 ```powershell
@@ -9,7 +47,7 @@ python -m uas.ops start
 python -m uas.ops status
 ```
 
-Buka `https://127.0.0.1:8443`. Sertifikat buatan sendiri berlaku untuk demo lokal. Akun petugas sintetis adalah `resepsionis`, `dokter`, `apotek`, `rawat_inap`, dan `kasir`. Password demo dibuat oleh operator saat pertama kali menjalankan stack dan tersimpan pada `AUTH_DEMO_PASSWORD` di `.uas/.env`.
+Buka `https://127.0.0.1:8443`. Sertifikat buatan sendiri berlaku untuk demo lokal. Akun petugas sintetis adalah `resepsionis`, `dokter`, `apotek`, `rawat_inap`, dan `kasir`. Password demo dibuat otomatis saat pertama kali menjalankan stack dan tersimpan pada `AUTH_DEMO_PASSWORD` di `.uas/.env`.
 
 | Kebutuhan | Perintah |
 |---|---|
